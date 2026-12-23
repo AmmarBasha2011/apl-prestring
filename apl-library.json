@@ -1,0 +1,20 @@
+{
+  "name": "prestring",
+  "package": "prestring",
+  "version": "1.0.0",
+  "title": "مكتبة prestring للغة APL",
+  "description": "مكتبة prestring للغة APL. كلمات عربية للغة APL تلف حزمة prestring.",
+  "entry": "prestring_funcs.py",
+  "license": "PSF-2.0",
+  "python": ">=3.9",
+  "requires": [
+    "prestring"
+  ],
+  "libraries": [],
+  "keywords": [
+    "apl",
+    "arabic",
+    "prestring"
+  ],
+  "homepage": "https://github.com/AmmarBasha2011/apl-prestring"
+}

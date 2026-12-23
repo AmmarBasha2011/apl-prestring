@@ -1,0 +1,268 @@
+"""مولّد تلقائياً — مكتبة prestring لـ APL.
+
+مكتبة prestring للغة APL.
+
+كل الأسماء وُلّدت آلياً من معرّفات الحزمة الحقيقية prestring، وتُرجم كل اسم إلى مسار
+Python كامل. كل عنصر يشير إلى كائن Python حقيقي في الحزمة.
+"""
+
+import re
+
+PRESTRING_FUNCS = {
+    "مكتبة_أنواع_سترينجير": "prestring.types.Stringer",
+    "مكتبة_اوتبوت_اوتبوت": "prestring.output.output",
+    "مكتبة_اوتبوت_اوتبوت_جويس_اكتيون": "prestring.output.output.guess_action",
+    "مكتبة_اوتبوت_اوتبوت_فس": "prestring.output.output.fs",
+    "مكتبة_اوتبوت_اوتبوت_فولباث": "prestring.output.output.fullpath",
+    "مكتبة_اوتبوت_اوتبوت_وريتير": "prestring.output.output.writer",
+    "مكتبة_اوتبوت_سيتوب_تسجيل": "prestring.output.setup_logging",
+    "مكتبة_اوتبوت_كلينوب_كل": "prestring.output.cleanup_all",
+    "مكتبة_اوتبوت_وريتير": "prestring.output.Writer",
+    "مكتبة_اوتبوت_وريتير_اكتب": "prestring.output.Writer.write",
+    "مكتبة_بارسير": "prestring.Parser",
+    "مكتبة_بارسير_بارس": "prestring.Parser.parse",
+    "مكتبة_بر_نص": "prestring.PreString",
+    "مكتبة_بر_نص_أدرج_بعد": "prestring.PreString.insert_after",
+    "مكتبة_بر_نص_أدرج_قبل": "prestring.PreString.insert_before",
+    "مكتبة_بر_نص_ألحق": "prestring.PreString.append",
+    "مكتبة_بر_نص_اسحب": "prestring.PreString.pop",
+    "مكتبة_بر_نص_امسح": "prestring.PreString.clear",
+    "مكتبة_بر_نص_ذيل": "prestring.PreString.tail",
+    "مكتبة_بر_نص_رأس": "prestring.PreString.head",
+    "مكتبة_بيثون_بارس_بارس_ملف": "prestring.python.parse.parse_file",
+    "مكتبة_بيثون_بارس_بارس_نص": "prestring.python.parse.parse_string",
+    "مكتبة_بيثون_بارس_بي_تري_دومبير": "prestring.python.parse.PyTreeDumper",
+    "مكتبة_بيثون_بارس_بي_تري_دومبير_افتراضي_ليف_فيسيت": "prestring.python.parse.PyTreeDumper.default_leaf_visit",
+    "مكتبة_بيثون_بارس_بي_تري_دومبير_افتراضي_نود_فيسيت": "prestring.python.parse.PyTreeDumper.default_node_visit",
+    "مكتبة_بيثون_بارس_بي_تري_فيسيتور": "prestring.python.parse.PyTreeVisitor",
+    "مكتبة_بيثون_بارس_بي_تري_فيسيتور_افتراضي_ليف_فيسيت": "prestring.python.parse.PyTreeVisitor.default_leaf_visit",
+    "مكتبة_بيثون_بارس_بي_تري_فيسيتور_افتراضي_نود_فيسيت": "prestring.python.parse.PyTreeVisitor.default_node_visit",
+    "مكتبة_بيثون_بارس_بي_تري_فيسيتور_فيسيت": "prestring.python.parse.PyTreeVisitor.visit",
+    "مكتبة_بيثون_بارس_صارم_بي_تري_فيسيتور": "prestring.python.parse.StrictPyTreeVisitor",
+    "مكتبة_بيثون_بارس_صارم_بي_تري_فيسيتور_افتراضي_ليف_فيسيت": "prestring.python.parse.StrictPyTreeVisitor.default_leaf_visit",
+    "مكتبة_بيثون_بارس_صارم_بي_تري_فيسيتور_افتراضي_نود_فيسيت": "prestring.python.parse.StrictPyTreeVisitor.default_node_visit",
+    "مكتبة_بيثون_بارس_فرّغ_تري": "prestring.python.parse.dump_tree",
+    "مكتبة_بيثون_بارس_نود_اسم": "prestring.python.parse.node_name",
+    "مكتبة_بيثون_بارس_نود_فولنام": "prestring.python.parse.node_fullname",
+    "مكتبة_بيثون_بيثون_مودول": "prestring.python.PythonModule",
+    "مكتبة_بيثون_بيثون_مودول_إنشاء_يفاولاتور": "prestring.python.PythonModule.create_evaulator",
+    "مكتبة_بيثون_بيثون_مودول_تري": "prestring.python.PythonModule.try_",
+    "مكتبة_بيثون_بيثون_مودول_دوكسترينج": "prestring.python.PythonModule.docstring",
+    "مكتبة_بيثون_بيثون_مودول_ديف": "prestring.python.PythonModule.def_",
+    "مكتبة_بيثون_بيثون_مودول_ريتورن": "prestring.python.PythonModule.return_",
+    "مكتبة_بيثون_بيثون_مودول_ستمت": "prestring.python.PythonModule.stmt",
+    "مكتبة_بيثون_بيثون_مودول_سوبمودول": "prestring.python.PythonModule.submodule",
+    "مكتبة_بيثون_بيثون_مودول_سيب": "prestring.python.PythonModule.sep",
+    "مكتبة_بيثون_بيثون_مودول_فروم": "prestring.python.PythonModule.from_",
+    "مكتبة_بيثون_بيثون_مودول_فور": "prestring.python.PythonModule.for_",
+    "مكتبة_بيثون_بيثون_مودول_فينالي": "prestring.python.PythonModule.finally_",
+    "مكتبة_بيثون_بيثون_مودول_كلاس": "prestring.python.PythonModule.class_",
+    "مكتبة_بيثون_بيثون_مودول_ونليس": "prestring.python.PythonModule.unless",
+    "مكتبة_بيثون_بيثون_مودول_وهيل": "prestring.python.PythonModule.while_",
+    "مكتبة_بيثون_بيثون_مودول_ويث": "prestring.python.PythonModule.with_",
+    "مكتبة_بيثون_بيثون_مودول_يف": "prestring.python.PythonModule.if_",
+    "مكتبة_بيثون_بيثون_مودول_يكسيبت": "prestring.python.PythonModule.except_",
+    "مكتبة_بيثون_بيثون_مودول_يلس": "prestring.python.PythonModule.else_",
+    "مكتبة_بيثون_بيثون_مودول_يليف": "prestring.python.PythonModule.elif_",
+    "مكتبة_بيثون_بيثون_مودول_يمبورت": "prestring.python.PythonModule.import_",
+    "مكتبة_بيثون_بيثون_يفالواتور": "prestring.python.PythonEvaluator",
+    "مكتبة_بيثون_بيثون_يفالواتور_دو_نيوفرام": "prestring.python.PythonEvaluator.do_newframe",
+    "مكتبة_بيثون_بيثون_يفالواتور_دو_نيولين": "prestring.python.PythonEvaluator.do_newline",
+    "مكتبة_بيثون_ترانسفورم_اكسيسور": "prestring.python.transform.Accessor",
+    "مكتبة_بيثون_ترانسفورم_اكسيسور_إلى_ارجومينتس": "prestring.python.transform.Accessor.to_arguments",
+    "مكتبة_بيثون_ترانسفورم_اكسيسور_فروم_كونتيكستوالي": "prestring.python.transform.Accessor.from_contextually",
+    "مكتبة_بيثون_ترانسفورم_اكسيسور_هل_ديف": "prestring.python.transform.Accessor.is_def",
+    "مكتبة_بيثون_ترانسفورم_اكسيسور_هل_ملف_نود": "prestring.python.transform.Accessor.is_file_node",
+    "مكتبة_بيثون_ترانسفورم_اكسيسور_يمبورت_كونتيكستوالي": "prestring.python.transform.Accessor.import_contextually",
+    "مكتبة_بيثون_ترانسفورم_اكسيسور_يميت_بريفيكس_اند_كونسومينج": "prestring.python.transform.Accessor.emit_prefix_and_consuming",
+    "مكتبة_بيثون_ترانسفورم_اكسيسور_يميت_ستمت_مولتيلين": "prestring.python.transform.Accessor.emit_stmt_multiline",
+    "مكتبة_بيثون_ترانسفورم_اكسيسور_يميت_كومينت": "prestring.python.transform.Accessor.emit_comment",
+    "مكتبة_بيثون_ترانسفورم_ترانسفورم": "prestring.python.transform.transform",
+    "مكتبة_بيثون_ترانسفورم_ترانسفورمير": "prestring.python.transform.Transformer",
+    "مكتبة_بيثون_ترانسفورم_ترانسفورمير_فيسيت_اسينك_ستمت": "prestring.python.transform.Transformer.visit_async_stmt",
+    "مكتبة_بيثون_ترانسفورم_ترانسفورمير_فيسيت_تري_ستمت": "prestring.python.transform.Transformer.visit_try_stmt",
+    "مكتبة_بيثون_ترانسفورم_ترانسفورمير_فيسيت_ديدينت": "prestring.python.transform.Transformer.visit_DEDENT",
+    "مكتبة_بيثون_ترانسفورم_ترانسفورمير_فيسيت_ديكوراتيد": "prestring.python.transform.Transformer.visit_decorated",
+    "مكتبة_بيثون_ترانسفورم_ترانسفورمير_فيسيت_سويت": "prestring.python.transform.Transformer.visit_suite",
+    "مكتبة_بيثون_ترانسفورم_ترانسفورمير_فيسيت_سيمبل_ستمت": "prestring.python.transform.Transformer.visit_simple_stmt",
+    "مكتبة_بيثون_ترانسفورم_ترانسفورمير_فيسيت_فور_ستمت": "prestring.python.transform.Transformer.visit_for_stmt",
+    "مكتبة_بيثون_ترانسفورم_ترانسفورمير_فيسيت_فونكديف": "prestring.python.transform.Transformer.visit_funcdef",
+    "مكتبة_بيثون_ترانسفورم_ترانسفورمير_فيسيت_كلاسديف": "prestring.python.transform.Transformer.visit_classdef",
+    "مكتبة_بيثون_ترانسفورم_ترانسفورمير_فيسيت_ملف_ينبوت": "prestring.python.transform.Transformer.visit_file_input",
+    "مكتبة_بيثون_ترانسفورم_ترانسفورمير_فيسيت_وهيل_ستمت": "prestring.python.transform.Transformer.visit_while_stmt",
+    "مكتبة_بيثون_ترانسفورم_ترانسفورمير_فيسيت_ويث_ستمت": "prestring.python.transform.Transformer.visit_with_stmt",
+    "مكتبة_بيثون_ترانسفورم_ترانسفورمير_فيسيت_يف_ستمت": "prestring.python.transform.Transformer.visit_if_stmt",
+    "مكتبة_بيثون_ترانسفورم_ترانسفورمير_فيسيت_يندماركير": "prestring.python.transform.Transformer.visit_ENDMARKER",
+    "مكتبة_بيثون_فروم_ستاتيمينت": "prestring.python.FromStatement",
+    "مكتبة_بيثون_فروم_ستاتيمينت_عند_ليكس": "prestring.python.FromStatement.on_lex",
+    "مكتبة_بيثون_فروم_ستاتيمينت_مكرر_فور_كثير_سيمبولس": "prestring.python.FromStatement.iterator_for_many_symbols",
+    "مكتبة_بيثون_فروم_ستاتيمينت_مكرر_فور_واحد_سيمبول": "prestring.python.FromStatement.iterator_for_one_symbol",
+    "مكتبة_بيثون_فروم_ستاتيمينت_يمبورت": "prestring.python.FromStatement.import_",
+    "مكتبة_بيثون_كلي_ترانسفورم_فونكتيون": "prestring.python.cli.TransformFunction",
+    "مكتبة_بيثون_كلي_شغّل_ترانسفورم": "prestring.python.cli.run_transform",
+    "مكتبة_بيثون_كلي_مين_ترانسفورم": "prestring.python.cli.main_transform",
+    "مكتبة_بيثون_كوديوبجيكت_مودول": "prestring.python.codeobject.Module",
+    "مكتبة_بيثون_ماك_بارامس": "prestring.python.make_params",
+    "مكتبة_جو_اسم_فورماتير": "prestring.go.NameFormatter",
+    "مكتبة_جو_اسم_فورماتير_بروبير_اكرونيم": "prestring.go.NameFormatter.proper_acronym",
+    "مكتبة_جو_اسم_فورماتير_فورمات": "prestring.go.NameFormatter.format",
+    "مكتبة_جو_جمّع": "prestring.go.Group",
+    "مكتبة_جو_جمّع_عند_ليكس": "prestring.go.Group.on_lex",
+    "مكتبة_جو_جو_مودول": "prestring.go.GoModule",
+    "مكتبة_جو_جو_مودول_باكاج": "prestring.go.GoModule.package",
+    "مكتبة_جو_جو_مودول_بلوك": "prestring.go.GoModule.block",
+    "مكتبة_جو_جو_مودول_جديد_نوع": "prestring.go.GoModule.new_type",
+    "مكتبة_جو_جو_مودول_ريتورن": "prestring.go.GoModule.return_",
+    "مكتبة_جو_جو_مودول_ستروكت": "prestring.go.GoModule.struct",
+    "مكتبة_جو_جو_مودول_سويتش": "prestring.go.GoModule.switch",
+    "مكتبة_جو_جو_مودول_سيب": "prestring.go.GoModule.sep",
+    "مكتبة_جو_جو_مودول_سيليكت": "prestring.go.GoModule.select",
+    "مكتبة_جو_جو_مودول_فور": "prestring.go.GoModule.for_",
+    "مكتبة_جو_جو_مودول_فونك": "prestring.go.GoModule.func",
+    "مكتبة_جو_جو_مودول_كومينت": "prestring.go.GoModule.comment",
+    "مكتبة_جو_جو_مودول_كونست_جمّع": "prestring.go.GoModule.const_group",
+    "مكتبة_جو_جو_مودول_ميثود": "prestring.go.GoModule.method",
+    "مكتبة_جو_جو_مودول_نوع": "prestring.go.GoModule.type_",
+    "مكتبة_جو_جو_مودول_نوع_الياس": "prestring.go.GoModule.type_alias",
+    "مكتبة_جو_جو_مودول_يف": "prestring.go.GoModule.if_",
+    "مكتبة_جو_جو_مودول_يلس": "prestring.go.GoModule.else_",
+    "مكتبة_جو_جو_مودول_يليف": "prestring.go.GoModule.elif_",
+    "مكتبة_جو_جو_مودول_يمبورت_جمّع": "prestring.go.GoModule.import_group",
+    "مكتبة_جو_جوفمت_جوفمت": "prestring.go.gofmt.gofmt",
+    "مكتبة_جو_جونام": "prestring.go.goname",
+    "مكتبة_جو_كوديوبجيكت_جوفيل": "prestring.go.codeobject.gofile",
+    "مكتبة_جو_كوديوبجيكت_مودول": "prestring.go.codeobject.Module",
+    "مكتبة_جو_كوديوبجيكت_مودول_يمبورت": "prestring.go.codeobject.Module.import_",
+    "مكتبة_جو_مولتي_برانتش_كلاوس": "prestring.go.MultiBranchClause",
+    "مكتبة_جو_مولتي_برانتش_كلاوس_افتراضي": "prestring.go.MultiBranchClause.default",
+    "مكتبة_جو_مولتي_برانتش_كلاوس_كاس": "prestring.go.MultiBranchClause.case",
+    "مكتبة_جو_يمبورت_جمّع": "prestring.go.ImportGroup",
+    "مكتبة_جو_يمبورت_جمّع_يمبورت": "prestring.go.ImportGroup.import_",
+    "مكتبة_سينتينك": "prestring.Sentence",
+    "مكتبة_سينتينك_ألحق": "prestring.Sentence.append",
+    "مكتبة_سينتينك_هل_يمبتي": "prestring.Sentence.is_empty",
+    "مكتبة_فرام_قائمة": "prestring.FrameList",
+    "مكتبة_فرام_قائمة_اسحب_فرام": "prestring.FrameList.pop_frame",
+    "مكتبة_فرام_قائمة_بوش_فرام": "prestring.FrameList.push_frame",
+    "مكتبة_كوديوبجيكت_اتر": "prestring.codeobject.Attr",
+    "مكتبة_كوديوبجيكت_اس_قيمة": "prestring.codeobject.as_value",
+    "مكتبة_كوديوبجيكت_استدعاء": "prestring.codeobject.Call",
+    "مكتبة_كوديوبجيكت_سيمبول": "prestring.codeobject.Symbol",
+    "مكتبة_كوديوبجيكت_كود_وبجيكت_مودول": "prestring.codeobject.CodeObjectModule",
+    "مكتبة_كوديوبجيكت_كود_وبجيكت_مودول_ستمت": "prestring.codeobject.CodeObjectModule.stmt",
+    "مكتبة_كوديوبجيكت_كود_وبجيكت_مودول_ميكسين": "prestring.codeobject.CodeObjectModuleMixin",
+    "مكتبة_كوديوبجيكت_كود_وبجيكت_مودول_ميكسين_جيتاتر": "prestring.codeobject.CodeObjectModuleMixin.getattr",
+    "مكتبة_كوديوبجيكت_كود_وبجيكت_مودول_ميكسين_سيتاتر": "prestring.codeobject.CodeObjectModuleMixin.setattr",
+    "مكتبة_كوديوبجيكت_كود_وبجيكت_مودول_ميكسين_سيمبول": "prestring.codeobject.CodeObjectModuleMixin.symbol",
+    "مكتبة_كوديوبجيكت_كود_وبجيكت_مودول_ميكسين_ليت": "prestring.codeobject.CodeObjectModuleMixin.let",
+    "مكتبة_كوديوبجيكت_كود_وبجيكت_مودول_ميكسين_ليت_N": "prestring.codeobject.CodeObjectModuleMixin.letN",
+    "مكتبة_كوديوبجيكت_كود_وبجيكت_مودول_يمبورت": "prestring.codeobject.CodeObjectModule.import_",
+    "مكتبة_كوديوبجيكت_كوديوبجيكت": "prestring.codeobject.codeobject",
+    "مكتبة_كوديوبجيكت_وبجيكت": "prestring.codeobject.Object",
+    "مكتبة_كوديوبجيكت_وبجيكت_يميت": "prestring.codeobject.Object.emit",
+    "مكتبة_كوديوبجيكت_يميتابل": "prestring.codeobject.Emittable",
+    "مكتبة_كوديوبجيكت_يميتابل_يميت": "prestring.codeobject.Emittable.emit",
+    "مكتبة_كوديوبجيكت_ينتيرنال_مودول": "prestring.codeobject.InternalModule",
+    "مكتبة_كوديوبجيكت_ينتيرنال_مودول_ستمت": "prestring.codeobject.InternalModule.stmt",
+    "مكتبة_كوديوبجيكت_ينتيرنال_مودول_يمبورت": "prestring.codeobject.InternalModule.import_",
+    "مكتبة_ليكسير": "prestring.Lexer",
+    "مكتبة_ليكسير_ليكس": "prestring.Lexer.lex",
+    "مكتبة_مودول": "prestring.Module",
+    "مكتبة_مودول_أدرج_بعد": "prestring.Module.insert_after",
+    "مكتبة_مودول_أدرج_قبل": "prestring.Module.insert_before",
+    "مكتبة_مودول_ألحق": "prestring.Module.append",
+    "مكتبة_مودول_إنشاء_بودي": "prestring.Module.create_body",
+    "مكتبة_مودول_إنشاء_يفاولاتور": "prestring.Module.create_evaulator",
+    "مكتبة_مودول_افتراضي_عند_ليكس": "prestring.Module.default_on_lex",
+    "مكتبة_مودول_امسح": "prestring.Module.clear",
+    "مكتبة_مودول_ستمت": "prestring.Module.stmt",
+    "مكتبة_مودول_سكوب": "prestring.Module.scope",
+    "مكتبة_مودول_سوبمودول": "prestring.Module.submodule",
+    "مكتبة_مودول_ونيولين": "prestring.Module.unnewline",
+    "مكتبة_مينيفس_فلات_قاموس": "prestring.minifs.FlatDict",
+    "مكتبة_مينيفس_ملف": "prestring.minifs.File",
+    "مكتبة_مينيفس_ملف_اكتب": "prestring.minifs.File.write",
+    "مكتبة_مينيفس_ميني_FS": "prestring.minifs.MiniFS",
+    "مكتبة_مينيفس_ميني_FS_افتح": "prestring.minifs.MiniFS.open",
+    "مكتبة_مينيفس_ميني_FS_جلوب": "prestring.minifs.MiniFS.glob",
+    "مكتبة_مينيفس_ميني_FS_والك": "prestring.minifs.MiniFS.walk",
+    "مكتبة_مينيفس_نيستيد_قاموس": "prestring.minifs.NestedDict",
+    "مكتبة_نامينج_باسكالكاس": "prestring.naming.pascalcase",
+    "مكتبة_نامينج_تيتليز": "prestring.naming.titleize",
+    "مكتبة_نامينج_سناكيكاس": "prestring.naming.snakecase",
+    "مكتبة_نامينج_كاميلكاس": "prestring.naming.camelcase",
+    "مكتبة_نامينج_كيبابكاس": "prestring.naming.kebabcase",
+    "مكتبة_نامينج_ونتيتليز": "prestring.naming.untitleize",
+    "مكتبة_نص_ترانسفورم_ترانسفورم": "prestring.text.transform.transform",
+    "مكتبة_نص_مودول": "prestring.text.Module",
+    "مكتبة_نص_مودول_سيب": "prestring.text.Module.sep",
+    "مكتبة_وتيلس_اسم_ستور": "prestring.utils.NameStore",
+    "مكتبة_وتيلس_اسم_ستور_جديد_اسم": "prestring.utils.NameStore.new_name",
+    "مكتبة_وتيلس_اسم_ستور_جلب_اسم": "prestring.utils.NameStore.get_name",
+    "مكتبة_وتيلس_ريفي": "prestring.utils.reify",
+    "مكتبة_وتيلس_كالير": "prestring.utils.Caller",
+    "مكتبة_وتيلس_كسول_اربط": "prestring.utils.LazyJoin",
+    "مكتبة_وتيلس_كسول_اربط_قيمة": "prestring.utils.LazyJoin.value",
+    "مكتبة_وتيلس_كسول_ارجومينتس": "prestring.utils.LazyArguments",
+    "مكتبة_وتيلس_كسول_ارجومينتس_اند_كيوردس": "prestring.utils.LazyArgumentsAndKeywords",
+    "مكتبة_وتيلس_كسول_ارجومينتس_اند_كيوردس_ألحق": "prestring.utils.LazyArgumentsAndKeywords.append",
+    "مكتبة_وتيلس_كسول_ارجومينتس_اند_كيوردس_ألحق_ذيل": "prestring.utils.LazyArgumentsAndKeywords.append_tail",
+    "مكتبة_وتيلس_كسول_ارجومينتس_اند_كيوردس_جلب": "prestring.utils.LazyArgumentsAndKeywords.get",
+    "مكتبة_وتيلس_كسول_ارجومينتس_اند_كيوردس_ضبط": "prestring.utils.LazyArgumentsAndKeywords.set",
+    "مكتبة_وتيلس_كسول_ارجومينتس_اند_كيوردس_قيمة": "prestring.utils.LazyArgumentsAndKeywords.value",
+    "مكتبة_وتيلس_كسول_ارجومينتس_قيمة": "prestring.utils.LazyArguments.value",
+    "مكتبة_وتيلس_كسول_فورمات": "prestring.utils.LazyFormat",
+    "مكتبة_وتيلس_كسول_فورمات_قيمة": "prestring.utils.LazyFormat.value",
+    "مكتبة_وتيلس_كسول_كيوردس": "prestring.utils.LazyKeywords",
+    "مكتبة_وتيلس_كسول_كيوردس_قيمة": "prestring.utils.LazyKeywords.value",
+    "مكتبة_وتيلس_ون_ريبر": "prestring.utils.UnRepr",
+    "مكتبة_يفالواتور": "prestring.Evaluator",
+    "مكتبة_يفالواتور_دو_كود": "prestring.Evaluator.do_code",
+    "مكتبة_يفالواتور_دو_نيوفرام": "prestring.Evaluator.do_newframe",
+    "مكتبة_يفالواتور_دو_نيولين": "prestring.Evaluator.do_newline",
+    "مكتبة_يفالواتور_دو_يندينت": "prestring.Evaluator.do_indent",
+    "مكتبة_يفالواتور_يفالوات": "prestring.Evaluator.evaluate",
+    "مكتبة_يميتير": "prestring.Emitter",
+    "مكتبة_يميتير_يميت": "prestring.Emitter.emit",
+}
+
+PRESTRING_CONSTS = {
+}
+
+IMPORT_MODULES = ['prestring', 'prestring.codeobject', 'prestring.go', 'prestring.go.codeobject', 'prestring.go.gofmt', 'prestring.minifs', 'prestring.naming', 'prestring.output', 'prestring.python', 'prestring.python.cli', 'prestring.python.codeobject', 'prestring.python.parse', 'prestring.python.transform', 'prestring.text', 'prestring.text.transform', 'prestring.types', 'prestring.utils']
+IMPORT_CHECK = r"(?<![\w.])(?:prestring)\."
+IMPORT_STATEMENT = "import " + ", ".join(IMPORT_MODULES)
+
+PRESTRING_HELP = [
+    "# prestring - مكتبة prestring للغة APL",
+]
+
+_PRESTRING_TOKEN = re.compile(
+    r"(?P<dot>\.)?"
+    r"(?P<word>(?!\d)[\w\u064B-\u065F\u0670]+)"
+    r"(?P<open>\s*\()?"
+)
+
+USER_NAMES = set()
+
+
+def _prestring_replace(match):
+    dot = match.group("dot")
+    word = match.group("word")
+    open_paren = match.group("open")
+    if word in USER_NAMES:
+        return match.group(0)
+    if dot:
+        return match.group(0)
+    if word in PRESTRING_CONSTS:
+        return PRESTRING_CONSTS[word]
+    if word in PRESTRING_FUNCS:
+        return PRESTRING_FUNCS[word] + (open_paren or "")
+    return match.group(0)
+
+
+def PRESTRING_SUBSTITUTE(text):
+    """يترجم كلمات المكتبة في نص واحد ويُرجع المترجم."""
+    if not text:
+        return text
+    return _PRESTRING_TOKEN.sub(_prestring_replace, text)
