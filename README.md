@@ -1,3 +1,5 @@
+Last updated: 2026-12-23
+
 # مكتبة prestring للغة APL
 
 مكتبة prestring للغة APL. كلمات عربية للغة APL تلف حزمة Python الحقيقية `prestring`.
